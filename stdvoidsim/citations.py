@@ -1,10 +1,11 @@
 """
-Citation management for stdvoidsim (fork of stdvoidsim). Provides utilities
+Citation management for stdvoidsim (a fork of stdpopsim). Provides utilities
 for printing citation information associated with different entities derived
 from the literature that are used within a simulation.
 """
 
 import collections
+import urllib.parse
 import urllib.request
 
 import attr
@@ -24,7 +25,8 @@ class CiteReason:
     ASSEMBLY = "genome assembly"
     ANNOTATION = "genome annotation"
     DFE = "distribution of fitness effects"
-    STDPOPSIM = "stdvoidsim"
+    # stdvoidsim is a fork of stdpopsim, which is what should be cited.
+    STDPOPSIM = "stdpopsim, the framework behind stdvoidsim"
 
 
 @attr.s
@@ -98,7 +100,20 @@ class Citation:
             # TODO check that it's in the set of accepted reasons.
 
     def fetch_bibtex(self):
-        """Retrieve the bibtex of a citation from Crossref."""
+        """
+        Retrieve the bibtex of a citation from Crossref. The sources of this
+        fictional catalog are encyclopedia pages, which have no DOI, so
+        these are written out as a ``@misc`` entry without going online.
+        """
+        if urllib.parse.urlparse(self.doi).netloc.endswith("wikipedia.org"):
+            key = "".join(c for c in f"{self.author}{self.year}" if c.isalnum())
+            return (
+                f"@misc{{{key},\n"
+                f"  author = {{{self.author}}},\n"
+                f"  year = {{{self.year}}},\n"
+                f"  howpublished = {{\\url{{{self.doi}}}}},\n"
+                "}\n"
+            )
         req = urllib.request.Request(self.doi)
         req.add_header("Accept", "text/bibliography; style=bibtex")
         with urllib.request.urlopen(req) as con:

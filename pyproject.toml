@@ -1,12 +1,104 @@
 [build-system]
-# We need setup.cfg support, which setuptools introduced in 30.3.0.
-requires = ["setuptools>=30.3.0", "wheel", "setuptools_scm"]
+requires = ["setuptools>=77", "setuptools_scm>=8"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stdvoidsim"
+dynamic = ["version"]
+description = "A library of Lovecraftian population genetic simulation models"
+readme = "README.md"
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE"]
+# stdvoidsim is a fork of stdpopsim, whose authors wrote the framework.
+authors = [
+    {name = "PopSim Consortium"},
+    {name = "VoidSim Consortium"},
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Operating System :: POSIX :: Linux",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: MacOS :: MacOS X",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering",
+    "Topic :: Scientific/Engineering :: Bio-Informatics",
+]
+keywords = ["simulations", "selection", "recombination map", "models", "lovecraft", "cthulhu", "eldritch"]
+requires-python = ">=3.10"
+dependencies = [
+    "msprime>=1.0.4",
+    "attrs>=19.1.0",
+    "appdirs",
+    "humanize",
+    # The SLiM engine writes scripts for SLiM 5. pyslim 1.2 reads the tree
+    # sequence format of the SLiM version after that, and fails on ours.
+    "pyslim>=1.1.0,<1.2",
+    "numpy",
+]
+
+[project.urls]
+Documentation = "https://stdvoidsim.readthedocs.io"
+"Source Code" = "https://github.com/kevinkorfmann/stdvoidsim"
+Changelog = "https://github.com/kevinkorfmann/stdvoidsim/blob/main/CHANGELOG.rst"
+"Upstream (stdpopsim)" = "https://github.com/popsim-consortium/stdpopsim"
+
+[project.scripts]
+stdvoidsim = "stdvoidsim.cli:stdvoidsim_main"
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",
+    "pytest-cov",
+    "pytest-xdist",
+    "flake8",
+    "coverage",
+    "biopython",
+    "kastore",
+    "scipy",
+    "scikit-allel",
+]
+docs = [
+    "sphinx",
+    "furo",
+    "sphinx-copybutton",
+    "sphinx-issues",
+    "sphinx-argparse",
+    "sphinxcontrib-programoutput",
+    "setuptools_scm",
+    "demesdraw",
+    "matplotlib",
+]
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.packages.find]
+include = ["stdvoidsim*"]
+
+[tool.setuptools_scm]
+# The version is derived from git tags (v0.2.0 -> 0.2.0) and written to this
+# file at build time. Untagged commits get a plain .devN version, because
+# PyPI rejects the default "+gHASH" local suffix.
+version_file = "stdvoidsim/_version.py"
+local_scheme = "no-local-version"
+# Only release tags count. The repository also has a "v0.1" tag, which is
+# not a release and would otherwise be picked up as the latest version.
+tag_regex = "^v(?P<version>[0-9]+\\.[0-9]+\\.[0-9]+)$"
+
+[tool.setuptools_scm.scm.git]
+describe_command = [
+    "git", "describe", "--dirty", "--tags", "--long",
+    "--match", "v[0-9]*.[0-9]*.[0-9]*",
+]
 
 [tool.black]
 line-length = 89
 
-[tool.setuptools_scm]
-# Version from git tags (e.g. v0.1.0 -> 0.1.0). Untagged builds get dev versions.
-version_scheme = "guess-next-dev"
-local_scheme = "no-local-version"
-tag_regex = "^v(?P<version>[0-9]+\\.[0-9]+\\.[0-9]+)$"
+[tool.pytest.ini_options]
+addopts = "-n 4"
+testpaths = ["tests"]

@@ -25,12 +25,18 @@ def set_cache_dir(cache_dir=None):
     downloaded data. If the specified cache_dir is not None, this value is
     converted to a pathlib.Path instance, which is used as the cache directory.
     If cache_dir is None (the default), the cache directory is set either from
-    the environment variable `STDPOPSIM_CACHE` if it exists, or set to the
-    default location using the :mod:`appdirs` module.
+    the environment variable `STDVOIDSIM_CACHE` if it exists, or set to the
+    default location using the :mod:`appdirs` module. (`STDPOPSIM_CACHE`,
+    the name inherited from stdpopsim, is still read if `STDVOIDSIM_CACHE`
+    is not set, but is deprecated.)
 
     No checks for existance, writability, etc. are performed by this function.
     """
     if cache_dir is None:
+        cache_dir = os.environ.get("STDVOIDSIM_CACHE", None)
+    if cache_dir is None:
+        # The name that was inherited from stdpopsim; read for backwards
+        # compatibility with stdvoidsim <= 0.1.
         cache_dir = os.environ.get("STDPOPSIM_CACHE", None)
     if cache_dir is None:
         cache_dir = appdirs.user_cache_dir("stdvoidsim", "popgensims")

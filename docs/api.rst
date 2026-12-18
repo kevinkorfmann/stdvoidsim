@@ -114,17 +114,8 @@ conflicts somewhat with the `recombination_rate` property of
 a :class:`Chromosome`, which specifies the rate of crossing-over. So, creating
 a contig with `use_species_gene_conversion=True` will result in a Contig
 with larger "recombination rates" than otherwise, because these rates
-include gene conversion as well as crossing over:
-
-.. code-block:: python
-
-    species = stdvoidsim.get_species("DroMel")
-    contig = species.get_contig("2L")
-    contig.recombination_map.mean_rate
-    # 2.40462600791e-08
-    contig = species.get_contig("2L", use_species_gene_conversion=True)
-    contig.recombination_map.mean_rate
-    # 1.414485887005882e-07
+include gene conversion as well as crossing over. No species of this
+catalog has a gene conversion fraction, so here the option changes nothing.
 
 
 Different engines implement gene conversion in different ways: at the time

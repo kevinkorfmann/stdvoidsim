@@ -439,8 +439,8 @@ class Contig:
             warnings.warn(
                 stdvoidsim.NonAutosomalWarning(
                     "Non-autosomal simulations are not yet supported. See "
-                    "https://github.com/popsim-consortium/stdvoidsim/issues/383 and "
-                    "https://github.com/popsim-consortium/stdvoidsim/issues/406"
+                    "https://github.com/popsim-consortium/stdpopsim/issues/383 and "
+                    "https://github.com/popsim-consortium/stdpopsim/issues/406"
                 )
             )
         if (

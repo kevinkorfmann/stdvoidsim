@@ -7,7 +7,6 @@ import stdvoidsim
 from stdvoidsim.priors import (
     LogNormalPrior,
     LogUniformPrior,
-    PriorConfig,
     _EXTREME,
 )
 

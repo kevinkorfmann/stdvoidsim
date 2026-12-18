@@ -105,3 +105,69 @@ class TestEverythingHappensForAReason:
                     f"No reason given for '{citation.author}' citation "
                     f"in dfe {dfe.id}"
                 )
+
+
+class TestBibtexWithoutDoi:
+    """
+    The sources of this catalog are mostly encyclopedia pages, which Crossref
+    knows nothing about, so their bibtex is written without going online.
+    """
+
+    def test_no_request_for_url(self):
+        citation = stdvoidsim.Citation(
+            doi="https://en.wikipedia.org/wiki/Folklore",
+            author="Wikipedia contributors",
+            year=2024,
+        )
+        with mock.patch("urllib.request.urlopen", autospec=True) as mocked:
+            bib = citation.fetch_bibtex()
+        mocked.assert_not_called()
+        assert bib.startswith("@misc{Wikipediacontributors2024,")
+        assert "\\url{https://en.wikipedia.org/wiki/Folklore}" in bib
+        assert bib.endswith("}\n")
+
+    def test_whole_catalog_offline(self):
+        # No citation of the catalog may need the network unless it is a DOI.
+        with mock.patch("urllib.request.urlopen", autospec=True) as mocked:
+            for species in stdvoidsim.all_species():
+                citations = list(species.citations) + list(species.genome.citations)
+                for model in species.demographic_models:
+                    citations.extend(model.citations)
+                for citation in citations:
+                    if "doi.org" not in citation.doi:
+                        assert citation.fetch_bibtex().startswith("@misc{")
+        mocked.assert_not_called()
+
+
+class TestCitedReasons:
+    def test_shared_source_is_kept(self):
+        # A source cited for the mutation rate and for something else is
+        # still cited when the model brings its own mutation rate.
+        from stdvoidsim import cli
+
+        species = next(iter(stdvoidsim.all_species()))
+        contig = species.get_contig(length=1000)
+        model = stdvoidsim.PiecewiseConstantSize(species.population_size)
+        model.mutation_rate = 1e-8
+        shared = stdvoidsim.Citation(
+            doi="https://en.wikipedia.org/wiki/Shared",
+            author="Shared source",
+            year=2020,
+            reasons={stdvoidsim.CiteReason.MUT_RATE, stdvoidsim.CiteReason.GEN_TIME},
+        )
+        only_rate = stdvoidsim.Citation(
+            doi="https://en.wikipedia.org/wiki/Only",
+            author="Rate only source",
+            year=2021,
+            reasons={stdvoidsim.CiteReason.MUT_RATE},
+        )
+        with (
+            mock.patch.object(cli, "get_citations", return_value=[shared, only_rate]),
+            mock.patch.object(cli.logger, "warning") as warning,
+        ):
+            cli.write_citations(None, model, contig, species, None)
+        text = warning.call_args[0][0]
+        assert "Shared source" in text
+        assert stdvoidsim.CiteReason.GEN_TIME in text
+        assert stdvoidsim.CiteReason.MUT_RATE not in text
+        assert "Rate only source" not in text

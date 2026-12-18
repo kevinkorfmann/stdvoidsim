@@ -36,9 +36,12 @@ _chromosome_names = list(genome_data.data["chromosomes"].keys())
 _mutation_rate = {name: _overall_mutation_rate for name in _chromosome_names}
 
 _recombination_rate = {name: _overall_recombination_rate for name in _chromosome_names}
+# The extra-nuclear element is inherited from one parent and does not recombine.
+_recombination_rate["abyssal_mitogenome"] = 0
 
 # Ploidy of 2 for all chromosomes (diploid, like humans they interbreed with)
 _ploidy = {name: 2 for name in _chromosome_names}
+_ploidy["abyssal_mitogenome"] = 1
 
 _genome = stdvoidsim.Genome.from_data(
     genome_data.data,

@@ -1,6 +1,90 @@
---------
-Upcoming
---------
+--------------------
+[0.2.0] - 2026-12-18
+--------------------
+
+A maintenance release: bug fixes, a new tutorial, and working tests.
+
+**New features**:
+
+- Prior distributions for the parameters of every species (``stdvoidsim.get_prior``),
+  for drawing the parameters of training simulations.
+
+**Breaking changes**:
+
+- The extra-nuclear elements of five species were diploid and recombined like the
+  nuclear chromosomes; they are now haploid and do not recombine, like those of the
+  other species. This changes simulations of ``dream_mitogenome`` (CatUlt),
+  ``proboscis_plasmid`` (ChaFau), ``abyssal_mitogenome`` (DagHyd), ``desert_element``
+  (SanDwl) and ``degenerate_mitogenome`` (WamUnd), and, very slightly, the mean
+  recombination rate that these species use for a generic contig (``-L``).
+
+- The SLiM engine requires SLiM 5.0 or later, and earlier than 6.0. The scripts it
+  writes never ran on older versions, although 4.0 was accepted; the version is now
+  checked, with an error that says what is needed.
+
+- The cache directory is set with the ``STDVOIDSIM_CACHE`` environment variable.
+  ``STDPOPSIM_CACHE``, which was read before, still works if ``STDVOIDSIM_CACHE`` is not
+  set.
+
+- Python 3.10 or later is required.
+
+**Bug fixes**:
+
+- The SLiM engine failed for every model, with ``KeyError: 'SLiM_mutation_list'``, once
+  pyslim 1.2 was installed. pyslim 1.2 reads the files of the SLiM version after the one
+  that the engine writes scripts for, so pyslim is now required to be earlier than 1.2.
+
+- ``--bibtex`` stopped with an HTTP error, because the citations of the catalog are
+  encyclopedia pages and have no DOI to look up. Their BibTeX entries are now written
+  without the network.
+
+- On the command line, a source that was cited both for a mutation or recombination rate
+  and for something else was left out of the list of citations whenever the rate was
+  overridden by the model. Only the reason is dropped now.
+
+- A SLiM scaling factor that is not a whole number could stop the simulation at the end,
+  when the number of ticks in the metadata was not an integer.
+
+- Links in help texts and warnings pointed to pages that do not exist; they now go to
+  the documentation of ``stdvoidsim`` and of stdpopsim.
+
+**Documentation**:
+
+- The tutorial is new, and uses the species of this catalog; it was the stdpopsim
+  tutorial for humans, whose commands did not run here. Every command and code block in
+  it has been run.
+
+- The installation page no longer describes a conda package that does not exist, and the
+  development page is about this repository.
+
+- The README gave a SLiM command with the engine option in the wrong place.
+
+**Maintenance**:
+
+- The tests of the SLiM engine were never run: they were skipped for every version of
+  SLiM, and were written for the human catalog. They are replaced by tests that run a
+  model of every species with SLiM.
+
+- The tests that were inherited for species that are not in this catalog are removed;
+  the tests of the command line and of genomes, which were all skipped, are rewritten
+  for this catalog.
+
+- Continuous integration runs on Linux, macOS and Windows with SLiM 5, builds the
+  package, and tests the built wheel with the newest versions of its dependencies.
+
+- Packaging is in ``pyproject.toml`` only, and the version is found from the release
+  tags.
+
+--------------------
+[0.1.0] - 2026-02-14
+--------------------
+
+First release of **stdvoidsim**: the stdpopsim framework with a catalog of 40
+species and 80 demographic models from the Cthulhu Mythos. Versions 0.1.0 and
+0.1.1 differ only in packaging.
+
+It is a fork of the development version of stdpopsim after 0.3.0, and so
+includes these changes that stdpopsim had not yet released:
 
 **Bug fixes**:
 
@@ -12,6 +96,9 @@ Upcoming
 - Species now have a `separate_sexes` property, which is used by the SLiM engine
   to run a sexual WF model for these species. Previously, a hermaphroditic WF
   model was used for all species. (:user:`petrelharp`, :pr:`1766`)
+
+The entries below are the history of stdpopsim, which this package was forked
+from.
 
 --------------------
 [0.3.0] - 2025-03-18

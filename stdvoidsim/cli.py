@@ -1,5 +1,5 @@
 """
-The command line interface for stdvoidsim (fork of stdvoidsim).
+The command line interface for stdvoidsim (a fork of stdpopsim).
 Provides Lovecraftian population genetic simulations at the command line
 and methods to manage resources used by stdvoidsim.
 """
@@ -18,6 +18,7 @@ import os
 import re
 import inspect
 
+import attr
 import msprime
 import tskit
 import humanize
@@ -401,18 +402,19 @@ def write_citations(engine, model, contig, species, dfe):
     """
     cite_str = ["If you use this simulation in published work, please cite:"]
     for citation in get_citations(engine, model, contig, species, dfe):
-        if (
-            stdvoidsim.citations.CiteReason.MUT_RATE in citation.reasons
-            and model.mutation_rate is not None
-        ):
-            continue
-        if (
-            stdvoidsim.citations.CiteReason.REC_RATE in citation.reasons
-            and model.recombination_rate is not None
-        ):
+        # If the model has its own rates then the species' rates were not
+        # the ones that were used, so they are not cited. In this catalog a
+        # single source is often cited for several reasons, so we drop the
+        # reason and not the whole citation.
+        reasons = set(citation.reasons)
+        if model.mutation_rate is not None:
+            reasons.discard(stdvoidsim.citations.CiteReason.MUT_RATE)
+        if model.recombination_rate is not None:
+            reasons.discard(stdvoidsim.citations.CiteReason.REC_RATE)
+        if len(reasons) == 0:
             continue
         cite_str.append("\n")
-        cite_str.append(citation.displaystr())
+        cite_str.append(attr.evolve(citation, reasons=reasons).displaystr())
     logger.warning("".join(cite_str))
 
 
@@ -506,8 +508,7 @@ def add_simulate_species_parser(parser, species):
                 "Specify a particular genetic map. By default, a chromosome-specific "
                 "uniform recombination rate is used. These default rates are listed in "
                 "the catalog: "
-                "<https://popsim-consortium.github.io/stdvoidsim-docs/"
-                "stable/catalog.html> "
+                "<https://stdvoidsim.readthedocs.io/en/stable/catalog.html> "
                 "Available maps: "
                 f"{', '.join(choices)}. "
             ),
@@ -855,7 +856,7 @@ def add_simulate_species_parser(parser, species):
                     "and the model described in the original publication. "
                     "More information about the QC process can be found in "
                     "the developer documentation. "
-                    "https://popsim-consortium.github.io/stdvoidsim-docs/"
+                    "https://popsim-consortium.github.io/stdpopsim-docs/"
                     "latest/development.html#demographic-model-review-process"
                 )
             )
@@ -1011,7 +1012,7 @@ def stdvoidsim_cli_parser():
         help=(
             "Set the cache directory to the specified value. "
             "Note that this can also be set using the environment variable "
-            "STDPOPSIM_CACHE. If both the environment variable and this "
+            "STDVOIDSIM_CACHE. If both the environment variable and this "
             "option are set, the option takes precedence. "
             f"Default: {stdvoidsim.get_cache_dir()}"
         ),
@@ -1076,7 +1077,7 @@ def stdvoidsim_cli_parser():
         metavar="PATH",
         type=slim_exec,
         default=None,
-        help="Full path to `slim' executable.",
+        help="Full path to the slim executable.",
     )
     slim_parser.add_argument(
         "--slim-script",
