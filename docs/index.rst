@@ -1,7 +1,7 @@
 .. stdvoidsim documentation index file
 
 Welcome to stdvoidsim
-====================
+=====================
 
 **Population genetic simulations for the Cthulhu Mythos.**
 

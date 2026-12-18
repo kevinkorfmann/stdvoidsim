@@ -1,28 +1,27 @@
-# .readthedocs.yml
-# Read the Docs configuration file
-# See https://docs.readthedocs.io/en/stable/config-file/v2.html for details
+# Read the Docs configuration file.
+# See https://docs.readthedocs.io/en/stable/config-file/v2.html
 
-# Required
 version: 2
 
 build:
-  os: ubuntu-22.04
+  os: ubuntu-24.04
   tools:
-    python: "mambaforge-23.11"
+    python: "3.12"
   jobs:
     post_checkout:
-      - git fetch --unshallow || true
+      # setuptools_scm needs the history and the tags for the version.
+      - git fetch --unshallow --tags || true
+
+python:
+  install:
+    # stdvoidsim itself and the docs extra: the catalog pages are made from the
+    # installed package, and the tutorial runs the command line.
+    - method: pip
+      path: .
+      extra_requirements:
+        - docs
 
 sphinx:
   builder: html
   configuration: docs/conf.py
   fail_on_warning: false
-
-conda:
-  environment: requirements/rtd-conda-environment.yml
-
-python:
-  # Install the local package using pip so that stdvoidsim is in the path.
-  install:
-    - method: pip
-      path: .

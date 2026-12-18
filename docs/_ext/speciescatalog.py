@@ -149,9 +149,8 @@ class SpeciesCatalogDirective(SphinxDirective):
             / f"{model.id}.csv"
         )
         if not path.exists():
-            message = f"Skipping model parameters for {model.id} due to missing table"
-            print(message)
-            logger.warn(message)
+            # Most models of this catalog have no table of parameters.
+            logger.info(f"No table of parameters for {model.id}")
             return None
 
         with open(path) as csv_file:

@@ -18,3 +18,4 @@ test_cache
 !.test/README.txt
 !.test/run_cli_test.sh
 !.test/install_and_run.sh
+*.egg-info/

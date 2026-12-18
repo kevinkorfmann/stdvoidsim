@@ -1,4 +1,5 @@
-# Main entry point for stdvoidsim (fork of stdvoidsim for Lovecraftian entities)
+# Main entry point for stdvoidsim, a fork of stdpopsim with a catalog of Lovecraftian
+# entities.
 
 __version__ = "undefined"
 try:

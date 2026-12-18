@@ -5,7 +5,6 @@
 [![Python 3.10+](https://img.shields.io/pypi/pyversions/stdvoidsim)](https://pypi.org/project/stdvoidsim/)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
 [![Docs](https://github.com/kevinkorfmann/stdvoidsim/actions/workflows/docs.yml/badge.svg?branch=main)](https://stdvoidsim.readthedocs.io/en/latest/)
-[![codecov](https://codecov.io/gh/kevinkorfmann/stdvoidsim/graph/badge.svg)](https://codecov.io/gh/kevinkorfmann/stdvoidsim)
 
 **Install:** `pip install stdvoidsim` · **Docs:** [stdvoidsim.readthedocs.io](https://stdvoidsim.readthedocs.io/en/latest/)
 
@@ -175,19 +174,19 @@ pip install -e .
 
 ### SLiM engine (optional)
 
-SLiM supports ploidy 1 or 2 only. Species with higher ploidy (e.g. Cthulhu ploidy 4, Shoggoth ploidy 6) must use msprime.
+The SLiM engine needs [SLiM](https://messerlab.org/slim/) 5.0 or later (and earlier than 6.0), with `slim` on your `PATH`. The engine option goes before the species, and forwards-time simulations of large populations need a scaling factor:
 
 ```bash
-stdvoidsim DagHyd -d InnsmouthDecline_1M27 -e slim -o deep_ones.trees -L 10000 DeepOnes:10
+stdvoidsim -e slim --slim-scaling-factor 10 HasKin -d YellowSignSpread_1C95 -L 10000 -o king.trees YellowSign:10
 ```
 
-### Development with uv
+SLiM has haploids and diploids only, so species with a higher ploidy (Cthulhu is tetraploid and the Shoggoth hexaploid, for example) need msprime.
+
+### Development
 
 ```bash
-make install    # editable install + dev/CI dependencies
-make test       # run test suite
-make test-cov   # run tests with coverage
-make quick-sim  # run quick simulation check
+uv sync --all-extras       # or: python -m pip install -e ".[dev,docs]"
+uv run pytest tests
 ```
 
 ## Citation

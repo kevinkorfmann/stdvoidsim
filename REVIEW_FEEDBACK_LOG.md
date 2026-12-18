@@ -171,7 +171,7 @@ population_size = ParameterDistribution(
     mean=np.log(80_000),
     sigma=0.5,
     ci_95=(30_000, 200_000),
-    source="Estimated from folklore genealogies"
+    source="Estimated from folklore genealogies",
 )
 ```
 

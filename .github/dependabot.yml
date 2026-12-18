@@ -1,7 +1,6 @@
 version: 2
 updates:
-- package-ecosystem: pip
-  directory: "/requirements/CI"
+- package-ecosystem: github-actions
+  directory: "/"
   schedule:
-    interval: weekly
-  open-pull-requests-limit: 10
+    interval: monthly

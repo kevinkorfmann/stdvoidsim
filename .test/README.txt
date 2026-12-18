@@ -24,4 +24,4 @@ Run the test script (from repo root, after install):
 
 Run SLiM engine test (script generation + optional run; diploid species only):
   python .test/run_slim_test.py
-  # Script generation works without SLiM. Actual run requires SLiM on PATH (SLiM 3.x recommended; 4.x may need engine updates).
+  # Script generation works without SLiM. Actual run requires SLiM 5 on PATH.

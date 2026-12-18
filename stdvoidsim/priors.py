@@ -63,8 +63,15 @@ class LogUniformPrior:
 class PriorConfig:
     """Prior configuration for a single species."""
 
-    def __init__(self, species_id, cluster, generation_time, population_size,
-                 mutation_rate, recombination_rate):
+    def __init__(
+        self,
+        species_id,
+        cluster,
+        generation_time,
+        population_size,
+        mutation_rate,
+        recombination_rate,
+    ):
         self.species_id = species_id
         self.cluster = cluster
         self.generation_time = generation_time
@@ -97,16 +104,22 @@ class PriorConfig:
 
     def __repr__(self):
         return (
-            f"PriorConfig(species_id={self.species_id!r}, "
-            f"cluster={self.cluster!r})"
+            f"PriorConfig(species_id={self.species_id!r}, " f"cluster={self.cluster!r})"
         )
 
 
 # ── Species groups ────────────────────────────────────────────────────
 # Extreme species: LogUniform priors spanning [0.01*v, 100*v]
 _EXTREME = [
-    "AzaPri", "YogSot", "CthGre", "DagGod", "TsaGod",
-    "ChaFau", "NyaAza", "FirVam", "ColOos",
+    "AzaPri",
+    "YogSot",
+    "CthGre",
+    "DagGod",
+    "TsaGod",
+    "ChaFau",
+    "NyaAza",
+    "FirVam",
+    "ColOos",
 ]
 
 # Non-extreme: LogNormal with adaptive σ
@@ -130,13 +143,13 @@ def get_prior(species_id):
     all_ids = {sp.id for sp in all_species()}
     if species_id not in all_ids:
         raise ValueError(
-            f"Unknown species {species_id!r}. "
-            f"Known species: {sorted(all_ids)}"
+            f"Unknown species {species_id!r}. " f"Known species: {sorted(all_ids)}"
         )
 
     sp = get_species(species_id)
     chroms = [
-        c for c in sp.genome.chromosomes
+        c
+        for c in sp.genome.chromosomes
         if "mito" not in c.id and "chaos" not in c.id and "void" not in c.id
     ]
     mu_est = chroms[0].mutation_rate
