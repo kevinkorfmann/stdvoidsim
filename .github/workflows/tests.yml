@@ -28,13 +28,13 @@ jobs:
       SLIM_VERSION: "5.2"
     steps:
       - name: checkout
-        uses: actions/checkout@v4.2.2
+        uses: actions/checkout@v7
         with:
           # setuptools_scm needs the tags to work out the version.
           fetch-depth: 0
 
       - name: Install uv and set the python version
-        uses: astral-sh/setup-uv@v10.1.0
+        uses: astral-sh/setup-uv@v10.4.2
         with:
           python-version: ${{ matrix.python }}
           enable-cache: true
@@ -65,11 +65,11 @@ jobs:
   wheel:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4.2.2
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
-      - uses: astral-sh/setup-uv@v10.1.0
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           python-version: "3.12"
           enable-cache: false
